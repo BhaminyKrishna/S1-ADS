@@ -1,179 +1,115 @@
-
+// Singly Linked List Operations
 #include <stdio.h>
 #include <stdlib.h>
 
 struct Node {
-    int key;
+    int data;
     struct Node *next;
 };
 
-int main() {
-    int i, n, a, b, pos, val;
+struct Node *head = NULL;
 
-    printf("enter no.of elements in linkedlist: ");
-    scanf("%d", &n);
-
-    struct Node *HEAD = NULL;
-    struct Node *temp = NULL;
-
-    // Creating linked list
-    for (i = 0; i < n; i++) {
-        struct Node *Newnode;
-        Newnode = malloc(sizeof(struct Node));
-
-        printf(" enter the %d element ", i + 1);
-        scanf("%d", &a);
-
-        Newnode->key = a;
-        Newnode->next = NULL;
-
-        if (HEAD == NULL) {
-            HEAD = Newnode;
-            temp = Newnode;
-        }
-        else {
-            temp->next = Newnode;
-            temp = Newnode;
-        }
+void insertBeginning(int value) {
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        printf("Memory allocation failed.\n");
+        return;
     }
+    newNode->data = value;
+    newNode->next = head;
+    head = newNode;
+    printf("Node inserted.\n");
+}
 
-    printf("\n the elements in linkedlist are ");
-    temp = HEAD;
-
-    while (temp != NULL) {
-        printf("%d ", temp->key);
-        temp = temp->next;
+void insertEnd(int value) {
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+    if (newNode == NULL) {
+        printf("Memory allocation failed.\n");
+        return;
     }
+    newNode->data = value;
+    newNode->next = NULL;
 
-    // Insertion at beginning
-    printf("\nperforming insertion at beginning");
-    printf("\nenter no.of elements to be inserted at beginning ");
-    scanf("%d", &n);
-
-    for (i = 0; i < n; i++) {
-        struct Node *Newnode;
-        Newnode = malloc(sizeof(struct Node));
-
-        printf(" enter the %d element ", i + 1);
-        scanf("%d", &b);
-
-        Newnode->key = b;
-        Newnode->next = HEAD;
-        HEAD = Newnode;
-    }
-
-    printf("\n the elements in linkedlist are ");
-    temp = HEAD;
-
-    while (temp != NULL) {
-        printf("%d ", temp->key);
-        temp = temp->next;
-    }
-
-    // Insertion at any given position
-    printf("\n insertion at any given position");
-    printf("\n enter the position of the element to be inserted ");
-    scanf("%d", &pos);
-
-    printf("\n enter the element ");
-    scanf("%d", &a);
-
-    struct Node *newnode;
-    newnode = malloc(sizeof(struct Node));
-    newnode->key = a;
-
-    if (pos == 1) {
-        newnode->next = HEAD;
-        HEAD = newnode;
-    }
-    else {
-        temp = HEAD;
-
-        for (i = 1; i < pos - 1; i++) {
+    if (head == NULL) {
+        head = newNode;
+    } else {
+        struct Node *temp = head;
+        while (temp->next != NULL)
             temp = temp->next;
-        }
-
-        newnode->next = temp->next;
-        temp->next = newnode;
+        temp->next = newNode;
     }
+    printf("Node inserted.\n");
+}
 
-    printf("\nThe elements in linked list are: ");
-    temp = HEAD;
+void deleteValue(int value) {
+    struct Node *temp = head, *previous = NULL;
 
-    while (temp != NULL) {
-        printf("%d ", temp->key);
-        temp = temp->next;
-    }
-
-    // Deletion at given position
-    printf("\n deletion operation");
-    printf("\n deletion from given position");
-    printf("\n enter the position of the element to be deleted ");
-    scanf("%d", &pos);
-
-    struct Node *del;
-    del = NULL;
-
-    if (HEAD == NULL) {
-        printf("the list is empty");
-    }
-    else if (pos == 1) {
-        temp = HEAD;
-        HEAD = HEAD->next;
-        free(temp);
-    }
-    else {
-        temp = HEAD;
-
-        for (i = 1; i < pos - 1; i++) {
-            temp = temp->next;
-        }
-
-        del = temp->next;
-        temp->next = del->next;
-        free(del);
-    }
-
-    printf("\nThe elements in linked list are: ");
-    temp = HEAD;
-
-    while (temp != NULL) {
-        printf("%d ", temp->key);
-        temp = temp->next;
-    }
-
-    // Deletion by value
-    printf("\n deletion by value ");
-    printf("\n enter the value to be deleted: ");
-    scanf("%d", &val);
-
-    struct Node *prev = NULL;
-    temp = HEAD;
-
-    while (temp != NULL && temp->key != val) {
-        prev = temp;
+    while (temp != NULL && temp->data != value) {
+        previous = temp;
         temp = temp->next;
     }
 
     if (temp == NULL) {
-        printf("Element not found");
-    }
-    else if (prev == NULL) {
-        HEAD = temp->next;
-        free(temp);
-    }
-    else {
-        prev->next = temp->next;
-        free(temp);
+        printf("Value not found.\n");
+        return;
     }
 
-    printf("\nThe elements in linked list are: ");
-    temp = HEAD;
+    if (previous == NULL)
+        head = temp->next;
+    else
+        previous->next = temp->next;
 
+    free(temp);
+    printf("Node deleted.\n");
+}
+
+void display() {
+    struct Node *temp = head;
+
+    if (head == NULL) {
+        printf("List is empty.\n");
+        return;
+    }
+
+    printf("Linked list: ");
     while (temp != NULL) {
-        printf("%d ", temp->key);
+        printf("%d -> ", temp->data);
         temp = temp->next;
     }
+    printf("NULL\n");
+}
 
-    return 0;
+int main() {
+    int choice, value;
+
+    while (1) {
+        printf("\n1. Insert at beginning\n2. Insert at end\n3. Delete a value\n4. Display\n5. Exit\n");
+        printf("Enter choice: ");
+        if (scanf("%d", &choice) != 1) return 0;
+
+        switch (choice) {
+            case 1:
+                printf("Enter value: ");
+                scanf("%d", &value);
+                insertBeginning(value);
+                break;
+            case 2:
+                printf("Enter value: ");
+                scanf("%d", &value);
+                insertEnd(value);
+                break;
+            case 3:
+                printf("Enter value to delete: ");
+                scanf("%d", &value);
+                deleteValue(value);
+                break;
+            case 4:
+                display();
+                break;
+            case 5:
+                return 0;
+            default:
+                printf("Invalid choice.\n");
+        }
+    }
 }
